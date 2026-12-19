@@ -3,48 +3,249 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>BruteGen Pro Mobile</title>
+<meta name="theme-color" content="#0a0a0f">
+<meta name="mobile-web-app-capable" content="yes">
+<title>BruteGen Pro — Mobile Enterprise</title>
 <style>
-  :root { --bg:#050505; --accent:#00ff66; --text:#e0e0e0; }
-  body { background: var(--bg); color: var(--text); font-family: monospace; padding: 20px; }
-  .box { max-width: 400px; margin: auto; border: 1px solid #333; padding: 20px; border-radius: 8px; }
-  button { width: 100%; padding: 15px; background: var(--accent); border: none; font-weight: bold; cursor: pointer; border-radius: 4px; }
-  #log { margin-top: 15px; font-size: 12px; color: #888; word-break: break-all; }
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@500;700&display=swap');
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121c;
+    --panel: #181824;
+    --border: #2a2a3c;
+    --accent: #00ffc8;
+    --text: #d4d4e8;
+    --muted: #6b6b8a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    padding: 16px;
+    min-height: 100vh;
+  }
+  .container { max-width: 600px; margin: 0 auto; }
+  .header {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px;
+  }
+  .title { font-size: 1.25rem; font-weight: 700; color: var(--accent); letter-spacing: 1px; }
+  .status-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); display: inline-block; }
+  .status-dot.active { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px; margin-bottom: 16px;
+  }
+  label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+  select, input {
+    width: 100%; padding: 12px; background: var(--panel); border: 1px solid var(--border);
+    color: var(--text); border-radius: 8px; font-family: 'Share Tech Mono', monospace; font-size: 1rem; margin-bottom: 14px;
+  }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .btn-group { display: flex; gap: 10px; }
+  .btn {
+    flex: 1; padding: 14px; border: none; border-radius: 8px; font-weight: 700;
+    font-size: 1rem; cursor: pointer; text-transform: uppercase; letter-spacing: 1px;
+    transition: all 0.2s;
+  }
+  .btn-start { background: var(--accent); color: #000; }
+  .btn-stop { background: #2a1622; color: #ff3e6c; border: 1px solid #ff3e6c; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .progress-container { background: var(--panel); border-radius: 8px; height: 12px; overflow: hidden; margin: 14px 0; border: 1px solid var(--border); }
+  .progress-bar { width: 0%; height: 100%; background: var(--accent); transition: width 0.1s linear; }
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .stat-box { background: var(--panel); padding: 10px; border-radius: 6px; text-align: center; border: 1px solid var(--border); }
+  .stat-val { font-family: 'Share Tech Mono', monospace; font-size: 1.1rem; color: var(--accent); }
+  .stat-lbl { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; }
+  .console {
+    background: #050508; border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px; font-family: 'Share Tech Mono', monospace; font-size: 0.8rem;
+    height: 120px; overflow-y: auto; color: #a0a0c0; white-space: pre-wrap; word-break: break-all;
+  }
 </style>
 </head>
 <body>
-<div class="box">
-  <h2>BRUTEGEN MOBILE</h2>
-  <label>Longitud:</label>
-  <input type="number" id="len" value="4" style="width:100%; padding:10px; margin:10px 0; background:#111; border:1px solid #333; color:white;">
-  <button id="run">INICIAR (Persistencia IndexedDB)</button>
-  <div id="log">Estado: Listo</div>
+<div class="container">
+  <div class="header">
+    <div class="title">BRUTEGEN PRO v2.4</div>
+    <div><span class="status-dot" id="statusDot"></span> <span id="statusTxt" style="font-size:0.85rem; color:var(--muted)">INACTIVO</span></div>
+  </div>
+
+  <div class="card">
+    <label>Perfil de Generación</label>
+    <select id="perfilSel">
+      <option value="pin4">PIN Numérico (4 Dígitos)</option>
+      <option value="pin6">PIN Numérico (6 Dígitos)</option>
+      <option value="alpha4">Alfabético minúsculas (4 Caracteres)</option>
+      <option value="custom">Personalizado</option>
+    </select>
+
+    <div id="customGroup" style="display:none;">
+      <label>Caracteres Custom</label>
+      <input type="text" id="customChars" value="0123456789abcdef">
+      <label>Longitud</label>
+      <input type="number" id="customLen" value="4" min="1" max="8">
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-val" id="statTotal">0</div>
+        <div class="stat-lbl">Total</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="statGen">0</div>
+        <div class="stat-lbl">Generadas</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="statSpeed">0/s</div>
+        <div class="stat-lbl">Velocidad</div>
+      </div>
+    </div>
+
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn btn-start" id="startBtn">INICIAR</button>
+      <button class="btn btn-stop" id="stopBtn" disabled>DETENER</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <label>Consola de Registro / Salida</label>
+    <div class="console" id="consoleLog">Sistema listo para iniciar motor asíncrono.</div>
+  </div>
 </div>
+
 <script>
-  let db;
-  const request = indexedDB.open("BruteGenDB", 1);
-  request.onupgradeneeded = e => { e.target.result.createObjectStore("keys", {autoIncrement: true}); };
-  request.onsuccess = e => { db = e.target.result; };
+const PERFILES = {
+  pin4: { chars: '0123456789', len: 4 },
+  pin6: { chars: '0123456789', len: 6 },
+  alpha4: { chars: 'abcdefghijklmnopqrstuvwxyz', len: 4 }
+};
 
-  document.getElementById('run').onclick = async () => {
-    const len = parseInt(document.getElementById('len').value);
-    const chars = "0123456789";
-    const log = document.getElementById('log');
-    let count = 0;
-    
-    function* gen(curr, depth) {
-      if(depth === len) { yield curr; return; }
-      for(let char of chars) yield* gen(curr + char, depth+1);
+const $ = id => document.getElementById(id);
+const perfilSel = $('perfilSel'), customGroup = $('customGroup'), customChars = $('customChars'), customLen = $('customLen');
+const startBtn = $('startBtn'), stopBtn = $('stopBtn'), statusDot = $('statusDot'), statusTxt = $('statusTxt');
+const progressBar = $('progressBar'), statTotal = $('statTotal'), statGen = $('statGen'), statSpeed = $('statSpeed'), consoleLog = $('consoleLog');
+
+let running = false, stopFlag = false;
+
+perfilSel.onchange = () => {
+  customGroup.style.display = perfilSel.value === 'custom' ? 'block' : 'none';
+};
+
+function log(msg) {
+  consoleLog.textContent += '\n' + msg;
+  consoleLog.scrollTop = consoleLog.scrollHeight;
+}
+
+startBtn.onclick = async () => {
+  let chars, len;
+  if (perfilSel.value === 'custom') {
+    chars = customChars.value;
+    len = parseInt(customLen.value) || 4;
+  } else {
+    const p = PERFILES[perfilSel.value];
+    chars = p.chars;
+    len = p.len;
+  }
+
+  const total = Math.pow(chars.length, len);
+  statTotal.textContent = total.toLocaleString();
+  statGen.textContent = '0';
+  statSpeed.textContent = '0/s';
+  progressBar.style.width = '0%';
+  consoleLog.textContent = `Iniciando generación: ${total.toLocaleString()} combinaciones...`;
+
+  running = true;
+  stopFlag = false;
+  startBtn.disabled = true;
+  stopBtn.disabled = false;
+  statusDot.classList.add('active');
+  statusTxt.textContent = 'GENERANDO';
+
+  let count = 0, startTime = Date.now();
+  let chunks = [], buffer = '';
+  const CHUNK_SIZE = 50000;
+
+  const indices = new Array(len).fill(0);
+  const n = chars.length;
+
+  const step = () => {
+    if (!running || stopFlag) return;
+
+    const batchLimit = 25000;
+    let iterations = 0;
+
+    while (iterations < batchLimit) {
+      let current = '';
+      for (let i = 0; i < len; i++) current += chars[indices[i]];
+      buffer += current + '\n';
+      count++;
+      iterations++;
+
+      let carry = true;
+      for (let j = len - 1; j >= 0; j--) {
+        indices[j]++;
+        if (indices[j] < n) { carry = false; break; }
+        else indices[j] = 0;
+      }
+
+      if (carry || count >= total) {
+        running = false;
+        break;
+      }
     }
 
-    const tx = db.transaction("keys", "readwrite");
-    const store = tx.objectStore("keys");
-    for(let combo of gen("", 0)) {
-      store.add(combo);
-      if(++count % 5000 === 0) log.textContent = "Guardado en IndexedDB: " + count;
+    if (buffer.length >= CHUNK_SIZE || !running) {
+      chunks.push(buffer);
+      buffer = '';
     }
-    log.textContent = "Proceso terminado. Datos en IndexedDB.";
+
+    const pct = Math.min(100, (count / total) * 100);
+    progressBar.style.width = pct + '%';
+    statGen.textContent = count.toLocaleString();
+    const elapsed = (Date.now() - startTime) / 1000;
+    if (elapsed > 0) statSpeed.textContent = Math.round(count / elapsed) + '/s';
+
+    if (running && !stopFlag) {
+      setTimeout(step, 0);
+    } else {
+      statusDot.classList.remove('active');
+      statusTxt.textContent = stopFlag ? 'DETENIDO' : 'COMPLETADO';
+      startBtn.disabled = false;
+      stopBtn.disabled = true;
+
+      if (!stopFlag) {
+        log(`✓ Generación completada con éxito (${count.toLocaleString()} registros). Preparando archivo...`);
+        const blob = new Blob(chunks, { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `diccionario_${chars.length}ch_${len}len.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        log('✓ Archivo descargado en tu dispositivo.');
+      }
+    }
   };
+
+  setTimeout(step, 10);
+};
+
+stopBtn.onclick = () => {
+  stopFlag = true;
+  running = false;
+  startBtn.disabled = false;
+  stopBtn.disabled = true;
+  statusDot.classList.remove('active');
+  statusTxt.textContent = 'DETENIDO';
+  log('! Proceso detenido por el usuario.');
+};
 </script>
 </body>
 </html>
