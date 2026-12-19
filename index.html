@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0a0a0f">
-<title>BruteGen Pro — Enterprise Edition</title>
+<meta name="mobile-web-app-capable" content="yes">
+<title>BruteGen Pro — Mobile Edition</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap');
   :root {
@@ -13,196 +14,123 @@
     --mono: 'Share Tech Mono', monospace; --ui: 'Rajdhani', sans-serif;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  html, body { background: var(--bg); color: var(--text); font-family: var(--ui); font-size: 16px; min-height: 100vh; padding: 16px; }
-  .app { max-width: 600px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; box-shadow: 0 8px 32px rgba(0,0,0,0.5); }
-  h1 { font-family: var(--mono); color: var(--accent); font-size: 1.5rem; margin-bottom: 4px; }
-  p.sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 20px; }
-  .group { margin-bottom: 16px; }
-  label { display: block; font-weight: 600; margin-bottom: 6px; color: var(--text); font-size: 0.95rem; }
-  input, select { width: 100%; padding: 12px; background: var(--panel); border: 1px solid var(--border); color: var(--text); border-radius: 8px; font-family: var(--mono); font-size: 1rem; outline: none; }
-  input:focus, select:focus { border-color: var(--accent); }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .btn-row { display: flex; gap: 12px; margin-top: 20px; }
-  button { flex: 1; padding: 14px; border: none; border-radius: 8px; font-weight: 700; font-size: 1rem; cursor: pointer; font-family: var(--ui); transition: all 0.2s; }
+  body { background: var(--bg); color: var(--text); font-family: var(--ui); min-height: 100vh; padding: 16px; }
+  .app { max-width: 600px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+  header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+  h1 { font-size: 1.4rem; color: var(--accent); font-family: var(--mono); }
+  .status-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); display: inline-block; box-shadow: 0 0 8px currentColor; }
+  .status-dot.active { background: var(--accent); color: var(--accent); }
+  .status-dot.done { background: #39ff14; color: #39ff14; }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  label { font-size: 0.9rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+  input, select { background: var(--panel); border: 1px solid var(--border); color: var(--text); padding: 10px; border-radius: 6px; font-family: var(--mono); font-size: 1rem; width: 100%; outline: none; }
+  input:focus { border-color: var(--accent); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+  button { padding: 12px; border-radius: 6px; border: none; font-weight: 700; font-family: var(--ui); font-size: 1.1rem; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; }
   #startBtn { background: var(--accent); color: #000; }
-  #startBtn:active { opacity: 0.8; transform: scale(0.98); }
-  #stopBtn { background: var(--panel); color: var(--accent2); border: 1px solid var(--accent2); }
-  #stopBtn:disabled { opacity: 0.4; cursor: not-allowed; border-color: var(--border); color: var(--muted); }
-  .console { margin-top: 20px; background: #050508; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: var(--mono); font-size: 0.85rem; }
-  .console-header { display: flex; justify-content: space-between; color: var(--muted); margin-bottom: 8px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
-  #statusText { color: var(--accent); font-weight: bold; }
-  #progressText { color: var(--text); }
-  .result-box { margin-top: 16px; background: var(--panel); padding: 12px; border-radius: 8px; border: 1px solid var(--border); display: none; }
-  .result-box.active { display: block; }
-  .hash-out { font-family: var(--mono); color: var(--accent); word-break: break-all; font-size: 0.9rem; margin-top: 4px; }
+  #startBtn:active { opacity: 0.8; }
+  #stopBtn { background: var(--accent2); color: #fff; }
+  #stopBtn:disabled, #startBtn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .log-box { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 10px; font-family: var(--mono); font-size: 0.85rem; color: var(--accent); height: 90px; overflow-y: auto; word-break: break-all; }
 </style>
 </head>
 <body>
 <div class="app">
-  <h1>BRUTEGEN PRO</h1>
-  <p class="sub">Motor de Generación y Validación Móvil (Optimizado para Android / iOS)</p>
-
-  <div class="group">
-    <label>Perfil / Caracteres</label>
-    <select id="profile">
-      <option value="num">Numérico (0-9)</option>
-      <option value="lower">Minúsculas (a-z)</option>
-      <option value="alphanumeric" selected>Alfanumérico (a-z, 0-9)</option>
-      <option value="full">Completo (+ Símbolos)</option>
-    </select>
-  </div>
-
-  <div class="grid">
-    <div class="group">
-      <label>Longitud Mín</label>
-      <input type="number" id="minLen" value="4" min="1" max="10">
+  <header>
+    <h1>BruteGen Mobile</h1>
+    <div><span id="dot" class="status-dot"></span> <span id="statusTxt" style="font-size:0.85rem; color:var(--muted)">Listo</span></div>
+  </header>
+  <div class="panel">
+    <div class="row">
+      <div><label>Min Len</label><input type="number" id="minLength" value="1" min="1" max="8"></div>
+      <div><label>Max Len</label><input type="number" id="maxLength" value="4" min="1" max="8"></div>
     </div>
-    <div class="group">
-      <label>Longitud Máx</label>
-      <input type="number" id="maxLen" value="4" min="1" max="10">
+    <div><label>Charset</label><input type="text" id="charset" value="abcdefghijklmnopqrstuvwxyz0123456789"></div>
+    <div class="btn-group">
+      <button id="startBtn">Generar TXT</button>
+      <button id="stopBtn" disabled>Detener</button>
     </div>
   </div>
-
-  <div class="group">
-    <label>Hash Objetivo SHA-256 (Opcional - Búsqueda inversa)</label>
-    <input type="text" id="targetHash" placeholder="Dejar vacío solo para generar diccionario .txt">
-  </div>
-
-  <div class="btn-row">
-    <button id="startBtn">INICIAR PROCESO</button>
-    <button id="stopBtn" disabled>DETENER</button>
-  </div>
-
-  <div class="console">
-    <div class="console-header">
-      <span id="statusText">ESTADO: REPOSO</span>
-      <span id="progressText">0 combinaciones</span>
-    </div>
-    <div id="liveStream" style="color: var(--muted); max-height: 80px; overflow-y: auto;">-</div>
-  </div>
-
-  <div id="resultBox" class="result-box">
-    <label style="color: var(--accent);">¡CLAVE ENCONTRADA!</label>
-    <div id="foundKey" class="hash-out"></div>
+  <div class="panel">
+    <label>Consola de Estado</label>
+    <div id="log" class="log-box">Esperando parámetros de ejecución...</div>
   </div>
 </div>
-
 <script>
-const CHARSETS = {
-  num: '0123456789',
-  lower: 'abcdefghijklmnopqrstuvwxyz',
-  alphanumeric: 'abcdefghijklmnopqrstuvwxyz0123456789',
-  full: 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()'
-};
-
 const startBtn = document.getElementById('startBtn');
 const stopBtn = document.getElementById('stopBtn');
-const statusText = document.getElementById('statusText');
-const progressText = document.getElementById('progressText');
-const liveStream = document.getElementById('liveStream');
-const resultBox = document.getElementById('resultBox');
-const foundKey = document.getElementById('foundKey');
+const dot = document.getElementById('dot');
+const statusTxt = document.getElementById('statusTxt');
+const log = document.getElementById('log');
 
 let running = false;
 let stopFlag = false;
 
-async function sha256(message) {
-  const msgBuffer = new TextEncoder().encode(message);
-  const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+function setStatus(msg, state = 'idle') {
+  statusTxt.textContent = msg;
+  log.textContent = msg;
+  dot.className = 'status-dot ' + (state === 'active' ? 'active' : state === 'done' ? 'done' : '');
 }
 
 startBtn.addEventListener('click', async () => {
-  const profileKey = document.getElementById('profile').value;
-  const chars = CHARSETS[profileKey];
-  const minLen = parseInt(document.getElementById('minLen').value);
-  const maxLen = parseInt(document.getElementById('maxLen').value);
-  const target = document.getElementById('targetHash').value.trim().toLowerCase();
+  const minL = parseInt(document.getElementById('minLength').value);
+  const maxL = parseInt(document.getElementById('maxLength').value);
+  const chars = document.getElementById('charset').value;
+  if (!chars) return alert('Charset vacío');
 
-  running = true;
-  stopFlag = false;
-  startBtn.disabled = true;
-  stopBtn.disabled = false;
-  resultBox.classList.remove('active');
-  statusText.textContent = 'ESTADO: EJECUTANDO';
+  running = true; stopFlag = false;
+  startBtn.disabled = true; stopBtn.disabled = false;
+  setStatus('Generando combinaciones...', 'active');
 
-  let totalCount = 0;
-  let chunks = [];
-  let found = false;
-
-  for (let len = minLen; len <= maxLen && !stopFlag && !found; len++) {
-    const indices = new Array(len).fill(0);
-    const totalCombos = Math.pow(chars.length, len);
-    
-    let currentChunk = [];
-    let loopCount = 0;
-
-    while (!stopFlag && !found) {
-      let currentStr = '';
-      for (let i = 0; i < len; i++) currentStr += chars[indices[i]];
-
-      currentChunk.push(currentStr);
-      totalCount++;
-      loopCount++;
-
-      if (loopCount >= 5000) {
-        progressText.textContent = `${totalCount.toLocaleString()} combinaciones`;
-        liveStream.textContent = currentStr;
-        await new Promise(r => setTimeout(r, 0)); // Ceder el hilo a la UI
-        loopCount = 0;
-      }
-
-      if (target) {
-        const h = await sha256(currentStr);
-        if (h === target) {
-          found = true;
-          foundKey.textContent = `Clave: "${currentStr}" (Hash: ${h})`;
-          resultBox.classList.add('active');
-          statusText.textContent = '¡ENCONTRADO!';
-          break;
+  setTimeout(() => {
+    try {
+      let chunks = [];
+      let total = 0;
+      for (let len = minL; len <= maxL; len++) {
+        if (stopFlag) break;
+        let count = Math.pow(chars.length, len);
+        let indices = new Array(len).fill(0);
+        let buf = '';
+        for (let i = 0; i < count; i++) {
+          if (stopFlag) break;
+          let word = '';
+          for (let j = 0; j < len; j++) word += chars[indices[j]];
+          buf += word + '\\n';
+          total++;
+          if (buf.length > 65536) {
+            chunks.push(buf);
+            buf = '';
+          }
+          for (let j = len - 1; j >= 0; j--) {
+            indices[j]++;
+            if (indices[j] < chars.length) break;
+            else indices[j] = 0;
+          }
         }
+        if (buf) chunks.push(buf);
       }
 
-      if (currentChunk.length >= 20000) {
-        chunks.push(currentChunk.join('\n') + '\n');
-        currentChunk = [];
+      if (!stopFlag) {
+        const blob = new Blob(chunks, { type: 'text/plain' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'diccionario_movil.txt';
+        a.click();
+        setStatus('✓ Generado y descargado (' + total + ' líneas)', 'done');
+      } else {
+        setStatus('Detenido por el usuario.');
       }
-
-      // Incrementar índices (carretilla)
-      let carry = true;
-      for (let j = len - 1; j >= 0; j--) {
-        indices[j]++;
-        if (indices[j] < chars.length) { carry = false; break; }
-        else indices[j] = 0;
-      }
-      if (carry) break; // Terminado esta longitud
+    } catch (e) {
+      setStatus('Error: ' + e.message);
     }
-
-    if (currentChunk.length > 0) {
-      chunks.push(currentChunk.join('\n'));
-    }
-  }
-
-  if (!target && !stopFlag && !found) {
-    const blob = new Blob(chunks, { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `diccionario_${Date.now()}.txt`;
-    a.click();
-    statusText.textContent = 'ESTADO: COMPLETADO Y DESCARGADO';
-  } else if (stopFlag) {
-    statusText.textContent = 'ESTADO: DETENIDO';
-  }
-
-  running = false;
-  startBtn.disabled = false;
-  stopBtn.disabled = true;
+    running = false; startBtn.disabled = false; stopBtn.disabled = true;
+  }, 50);
 });
 
 stopBtn.addEventListener('click', () => {
   stopFlag = true;
+  setStatus('Deteniendo...');
 });
 </script>
 </body>

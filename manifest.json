@@ -1,0 +1,9 @@
+{
+  "name": "BruteGen Pro Mobile",
+  "short_name": "BruteGen",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0a0a0f",
+  "theme_color": "#0a0a0f",
+  "icons": []
+}
