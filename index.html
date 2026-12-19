@@ -1,508 +1,387 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#0a0a0f">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<title>BruteGen Pro — Enterprise Edition</title>
-<style>
-  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap');
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0a0a0f">
+    <title>BruteGen Pro — Enterprise Edition</title>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap');
 
-  :root {
-    --bg:       #0a0a0f;
-    --surface:  #111118;
-    --panel:    #16161f;
-    --border:   #2a2a3a;
-    --accent:   #00ffc8;
-    --accent2:  #ff3e6c;
-    --accent3:  #7b5ea7;
-    --text:     #d4d4e8;
-    --muted:    #6b6b8a;
-    --mono:     'Share Tech Mono', monospace;
-    --ui:       'Rajdhani', sans-serif;
-  }
+      :root {
+        --bg:       #0a0a0f;
+        --surface:  #111118;
+        --panel:    #16161f;
+        --border:   #2a2a3a;
+        --accent:   #00ffc8;
+        --accent2:  #ff3e6c;
+        --accent3:  #7b5ea7;
+        --text:     #d4d4e8;
+        --muted:    #6b6b8a;
+        --mono:     'Share Tech Mono', monospace;
+        --ui:       'Rajdhani', sans-serif;
+      }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
 
-  html, body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--ui);
-    font-size: 16px;
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
+      body {
+        background-color: var(--bg);
+        color: var(--text);
+        font-family: var(--ui);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 12px;
+      }
 
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,255,200,.015) 2px, rgba(0,255,200,.015) 4px);
-    pointer-events: none;
-    z-index: 0;
-  }
+      .terminal-wrap {
+        width: 100%;
+        max-width: 480px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+        overflow: hidden;
+        margin-top: 10px;
+      }
 
-  .app {
-    position: relative;
-    z-index: 1;
-    max-width: 520px;
-    margin: 0 auto;
-    padding: 16px 12px 32px;
-  }
+      .header {
+        background: var(--panel);
+        padding: 12px 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid var(--border);
+      }
 
-  .header {
-    text-align: center;
-    padding: 24px 0 18px;
-  }
+      .title {
+        font-family: var(--mono);
+        font-size: 1rem;
+        color: var(--accent);
+        letter-spacing: 1px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
 
-  .header-logo {
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--accent);
-    letter-spacing: 3px;
-    opacity: .6;
-    margin-bottom: 6px;
-  }
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--muted);
+        box-shadow: 0 0 8px var(--muted);
+        transition: all 0.3s ease;
+      }
+      .status-dot.active { background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+      .status-dot.done { background: var(--accent2); box-shadow: 0 0 12px var(--accent2); }
 
-  .header h1 {
-    font-size: 32px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    background: linear-gradient(90deg, var(--accent) 0%, #00b8ff 50%, var(--accent2) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
+      .body { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
 
-  .banner {
-    background: linear-gradient(90deg, rgba(255,62,108,.12), rgba(123,94,167,.12));
-    border: 1px solid rgba(255,62,108,.35);
-    border-radius: 8px;
-    padding: 10px 14px;
-    font-size: 13px;
-    color: #ffb3c1;
-    margin-bottom: 18px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
+      .group { display: flex; flex-direction: column; gap: 6px; }
+      label { font-size: 0.85rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
 
-  .card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 16px;
-    margin-bottom: 12px;
-  }
+      input[type="text"], input[type="number"], select {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        color: var(--text);
+        padding: 10px 12px;
+        border-radius: 6px;
+        font-family: var(--mono);
+        font-size: 0.95rem;
+        width: 100%;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+      input:focus, select:focus { border-color: var(--accent); }
 
-  .card-title {
-    font-size: 11px;
-    font-family: var(--mono);
-    color: var(--accent);
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    margin-bottom: 12px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid var(--border);
-  }
+      .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-  label {
-    display: block;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--muted);
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    margin: 0 0 5px;
-  }
+      .checkboxes {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        padding: 10px;
+        border-radius: 6px;
+      }
 
-  select, input[type="text"], input[type="number"] {
-    width: 100%;
-    padding: 11px 12px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    color: var(--text);
-    font-family: var(--ui);
-    font-size: 15px;
-    font-weight: 600;
-    margin-bottom: 12px;
-    outline: none;
-  }
+      .chk-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.9rem;
+        cursor: pointer;
+        user-select: none;
+      }
+      .chk-item input { accent-color: var(--accent); width: 16px; height: 16px; }
 
-  select:focus, input:focus {
-    border-color: var(--accent);
-  }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 10px;
+        text-align: center;
+      }
 
-  .stats-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin-top: 10px;
-  }
+      .metric-val {
+        font-family: var(--mono);
+        font-size: 1.1rem;
+        color: var(--accent);
+        font-weight: bold;
+      }
+      .metric-lbl { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
 
-  .stat-box {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 8px;
-    text-align: center;
-  }
+      .console-output {
+        background: #050508;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 10px;
+        height: 110px;
+        overflow-y: auto;
+        font-family: var(--mono);
+        font-size: 0.75rem;
+        color: #00ffc8;
+        line-height: 1.4;
+        white-space: pre-wrap;
+      }
 
-  .stat-val {
-    font-family: var(--mono);
-    font-size: 15px;
-    color: var(--accent);
-    font-weight: bold;
-    margin-top: 2px;
-  }
+      .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
 
-  .toggle-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--border);
-  }
-  .toggle-row:last-child { border-bottom: none; }
+      button {
+        padding: 12px;
+        border-radius: 6px;
+        font-family: var(--ui);
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: pointer;
+        border: none;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        transition: opacity 0.2s, transform 0.1s;
+      }
+      button:active { transform: scale(0.98); }
+      .btn-start { background: var(--accent); color: #000; }
+      .btn-stop { background: var(--accent2); color: #fff; }
+      button:disabled { opacity: 0.4; cursor: not-allowed; }
 
-  .switch {
-    position: relative;
-    display: inline-block;
-    width: 44px;
-    height: 24px;
-    flex-shrink: 0;
-    margin-left: 12px;
-  }
-  .switch input { opacity: 0; width: 0; height: 0; }
-  .slider {
-    position: absolute;
-    inset: 0;
-    background: var(--border);
-    border-radius: 24px;
-    transition: .3s;
-  }
-  .slider::before {
-    content: '';
-    position: absolute;
-    height: 18px;
-    width: 18px;
-    left: 3px;
-    top: 3px;
-    background: white;
-    border-radius: 50%;
-    transition: .3s;
-  }
-  .switch input:checked + .slider { background: var(--accent); }
-  .switch input:checked + .slider::before { transform: translateX(20px); background: var(--bg); }
-
-  .console-box {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 10px;
-    font-family: var(--mono);
-    font-size: 12px;
-    color: var(--accent);
-    min-height: 60px;
-    max-height: 120px;
-    overflow-y: auto;
-    margin-top: 10px;
-    word-break: break-all;
-  }
-
-  .progress-bar-container {
-    background: var(--surface);
-    border-radius: 4px;
-    height: 6px;
-    width: 100%;
-    overflow: hidden;
-    margin-top: 12px;
-    border: 1px solid var(--border);
-  }
-
-  .progress-bar-fill {
-    height: 100%;
-    background: linear-gradient(90deg, var(--accent), #00b8ff);
-    width: 0%;
-    transition: width 0.2s ease;
-  }
-
-  .btn-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-top: 14px;
-  }
-
-  .btn {
-    padding: 14px 10px;
-    border: none;
-    border-radius: 8px;
-    font-family: var(--ui);
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: transform 0.1s ease, opacity 0.2s;
-  }
-
-  .btn:active { transform: scale(0.97); }
-  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-  .btn-start {
-    background: linear-gradient(135deg, var(--accent), #00b8ff);
-    color: #000;
-  }
-
-  .btn-stop {
-    background: linear-gradient(135deg, var(--accent2), #ff7a50);
-    color: #fff;
-  }
-</style>
+      .footer-info {
+        text-align: center;
+        font-size: 0.75rem;
+        color: var(--muted);
+        margin-top: 10px;
+      }
+    </style>
 </head>
 <body>
-<div class="app">
-  <div class="header">
-    <div class="header-logo">◈ ANDROID ◈ NO ROOT ◈ NO TERMUX ◈</div>
-    <h1>BruteGen Pro</h1>
-    <div style="font-size:12px; color:var(--muted); margin-top:4px;">Generador de Diccionarios y Hashes Profesional</div>
-  </div>
 
-  <div class="banner">
-    <span>⚠ Uso exclusivamente ético. Solo para recuperar tus propias claves olvidadas.</span>
-  </div>
-
-  <div class="card">
-    <div class="card-title">// 01 — Perfil de Contraseña</div>
-    <label>Tipo de clave</label>
-    <select id="perfil">
-      <option value="pin4">PIN 4 dígitos (numérico) — 10,000</option>
-      <option value="pin6">PIN 6 dígitos (numérico) — 1,000,000</option>
-      <option value="alpha4">4 Letras minúsculas (a-z) — 456,976</option>
-      <option value="custom">Personalizado / Avanzado</option>
-    </select>
-
-    <div class="stats-grid">
-      <div class="stat-box">
-        <label style="font-size:10px;">Combos</label>
-        <div class="stat-val" id="statCombos">10K</div>
+  <div class="terminal-wrap">
+    <div class="header">
+      <div class="title">
+        <div class="status-dot" id="dot"></div>
+        BRUTEGEN PRO v4.2
       </div>
-      <div class="stat-box">
-        <label style="font-size:10px;">Charset</label>
-        <div class="stat-val" id="statCharset">0-9</div>
+      <span style="font-size:0.75rem; color:var(--muted); font-family:var(--mono);">MOBILE EDITION</span>
+    </div>
+
+    <div class="body">
+      <div class="group">
+        <label>Modo de Operación</label>
+        <select id="modeSelect">
+          <option value="dict">Generador de Diccionario (TXT)</option>
+          <option value="hash">Fuerza Bruta Hash (SHA-256)</option>
+        </select>
       </div>
-      <div class="stat-box">
-        <label style="font-size:10px;">Longitud</label>
-        <div class="stat-val" id="statLen">4</div>
+
+      <div class="group" id="hashTargetGroup" style="display:none;">
+        <label>Hash Objetivo (SHA-256 Hex)</label>
+        <input type="text" id="targetHash" placeholder="Ej: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855">
+      </div>
+
+      <div class="row">
+        <div class="group">
+          <label>Longitud Min</label>
+          <input type="number" id="minLen" value="1" min="1" max="8">
+        </div>
+        <div class="group">
+          <label>Longitud Max</label>
+          <input type="number" id="maxLen" value="4" min="1" max="8">
+        </div>
+      </div>
+
+      <div class="group">
+        <label>Conjunto de Caracteres (Charset)</label>
+        <div class="checkboxes">
+          <label class="chk-item"><input type="checkbox" id="chkLower" checked> Minúsculas (a-z)</label>
+          <label class="chk-item"><input type="checkbox" id="chkUpper" checked> Mayúsculas (A-Z)</label>
+          <label class="chk-item"><input type="checkbox" id="chkNums" checked> Números (0-9)</label>
+          <label class="chk-item"><input type="checkbox" id="chkSyms"> Símbolos (!@#)</label>
+        </div>
+      </div>
+
+      <div class="metrics">
+        <div>
+          <div class="metric-val" id="mGen">0</div>
+          <div class="metric-lbl">Generadas</div>
+        </div>
+        <div>
+          <div class="metric-val" id="mSpeed">0 H/s</div>
+          <div class="metric-lbl">Velocidad</div>
+        </div>
+        <div>
+          <div class="metric-val" id="mTime">00:00</div>
+          <div class="metric-lbl">Tiempo</div>
+        </div>
+      </div>
+
+      <div class="console-output" id="console">[-] Sistema listo. Configure los parámetros y presione INICIAR.</div>
+
+      <div class="actions">
+        <button class="btn-start" id="startBtn">Iniciar</button>
+        <button class="btn-stop" id="stopBtn" disabled>Detener</button>
       </div>
     </div>
   </div>
 
-  <div class="card" id="customCard" style="display:none;">
-    <div class="card-title">// Configuración Personalizada</div>
-    <label>Charset a utilizar</label>
-    <input type="text" id="customCharset" value="abcdefghijklmnopqrstuvwxyz0123456789">
-    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
-      <div>
-        <label>Longitud Mín</label>
-        <input type="number" id="minLen" value="4" min="1" max="10">
-      </div>
-      <div>
-        <label>Longitud Máx</label>
-        <input type="number" id="maxLen" value="6" min="1" max="10">
-      </div>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-title">// 02 — Opciones</div>
-    <div class="toggle-row">
-      <div>Reglas de complejidad<br><span style="font-size:11px; color:var(--muted)">Filtra: ≥1 MAY, ≥1 min, ≥1 núm</span></div>
-      <label class="switch"><input type="checkbox" id="rulesCheck"><span class="slider"></span></label>
-    </div>
-    <div class="toggle-row" style="margin-top:10px;">
-      <div>Buscar hash SHA-256<br><span style="font-size:11px; color:var(--muted)">Detiene el motor al coincidir</span></div>
-      <label class="switch"><input type="checkbox" id="hashCheck"><span class="slider"></span></label>
-    </div>
-    <div id="hashInputBox" style="display:none; margin-top:10px;">
-      <label>Hash SHA-256 Objetivo (64 hex)</label>
-      <input type="text" id="targetHash" placeholder="Ej: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855">
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-title">// 03 — Ejecución</div>
-    <div id="statusText" style="font-size:13px; color:var(--accent); font-family:var(--mono);">● Listo para iniciar.</div>
-    <div class="progress-bar-container">
-      <div class="progress-bar-fill" id="progressBar"></div>
-    </div>
-    <div class="console-box" id="consoleLog">Esperando parámetros de ejecución...</div>
-    <div class="btn-row">
-      <button class="btn btn-start" id="startBtn">▶ Iniciar</button>
-      <button class="btn btn-stop" id="stopBtn" disabled>■ Detener</button>
-    </div>
-  </div>
-</div>
+  <div class="footer-info">BruteGen Pro Enterprise — 100% Client-Side Engine</div>
 
 <script>
-const perfilSelect = document.getElementById('perfil');
-const customCard = document.getElementById('customCard');
-const statCombos = document.getElementById('statCombos');
-const statCharset = document.getElementById('statCharset');
-const statLen = document.getElementById('statLen');
-const rulesCheck = document.getElementById('rulesCheck');
-const hashCheck = document.getElementById('hashCheck');
-const hashInputBox = document.getElementById('hashInputBox');
-const targetHashInput = document.getElementById('targetHash');
-const startBtn = document.getElementById('startBtn');
-const stopBtn = document.getElementById('stopBtn');
-const statusText = document.getElementById('statusText');
-const progressBar = document.getElementById('progressBar');
-const consoleLog = document.getElementById('consoleLog');
-const customCharsetInput = document.getElementById('customCharset');
-const minLenInput = document.getElementById('minLen');
-const maxLenInput = document.getElementById('maxLen');
+  const CHAR_LOWER = "abcdefghijklmnopqrstuvwxyz";
+  const CHAR_UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const CHAR_NUMS  = "0123456789";
+  const CHAR_SYMS  = "!@#$%^&*()_+-=[]{}|;:,.<>?";
 
-let running = false;
-let stopFlag = false;
-
-function log(msg) {
-  consoleLog.innerText = msg;
-}
-
-perfilSelect.addEventListener('change', (e) => {
-  if (e.target.value === 'custom') {
-    customCard.style.display = 'block';
-  } else {
-    customCard.style.display = 'none';
-    updateProfileStats(e.target.value);
-  }
-});
-
-hashCheck.addEventListener('change', (e) => {
-  hashInputBox.style.display = e.target.checked ? 'block' : 'none';
-});
-
-function updateProfileStats(val) {
-  if (val === 'pin4') {
-    statCombos.innerText = '10K';
-    statCharset.innerText = '0-9';
-    statLen.innerText = '4';
-  } else if (val === 'pin6') {
-    statCombos.innerText = '1M';
-    statCharset.innerText = '0-9';
-    statLen.innerText = '6';
-  } else if (val === 'alpha4') {
-    statCombos.innerText = '456K';
-    statCharset.innerText = 'a-z';
-    statLen.innerText = '4';
-  }
-}
-updateProfileStats('pin4');
-
-async function sha256(message) {
-  const msgUint8 = new TextEncoder().encode(message);
-  const hashBuffer = await crypto.subtle.digest('SHA-256', msgUint8);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-}
-
-startBtn.addEventListener('click', async () => {
-  running = true;
-  stopFlag = false;
-  startBtn.disabled = true;
-  stopBtn.disabled = false;
-  progressBar.style.width = '0%';
+  const modeSelect = document.getElementById('modeSelect');
+  const hashTargetGroup = document.getElementById('hashTargetGroup');
+  const targetHashInput = document.getElementById('targetHash');
+  const minLenInput = document.getElementById('minLen');
+  const maxLenInput = document.getElementById('maxLen');
   
-  let charset = "0123456789";
-  let minL = 4;
-  let maxL = 4;
+  const chkLower = document.getElementById('chkLower');
+  const chkUpper = document.getElementById('chkUpper');
+  const chkNums  = document.getElementById('chkNums');
+  const chkSyms  = document.getElementById('chkSyms');
 
-  const p = perfilSelect.value;
-  if (p === 'pin4') { charset = "0123456789"; minL = 4; maxL = 4; }
-  else if (p === 'pin6') { charset = "0123456789"; minL = 6; maxL = 6; }
-  else if (p === 'alpha4') { charset = "abcdefghijklmnopqrstuvwxyz"; minL = 4; maxL = 4; }
-  else if (p === 'custom') {
-    charset = customCharsetInput.value;
-    minL = parseInt(minLenInput.value) || 4;
-    maxL = parseInt(maxLenInput.value) || 4;
+  const mGen = document.getElementById('mGen');
+  const mSpeed = document.getElementById('mSpeed');
+  const mTime = document.getElementById('mTime');
+  const consoleEl = document.getElementById('console');
+  const startBtn = document.getElementById('startBtn');
+  const stopBtn = document.getElementById('stopBtn');
+  const dot = document.getElementById('dot');
+
+  let running = false;
+  let stopFlag = false;
+
+  modeSelect.addEventListener('change', () => {
+    hashTargetGroup.style.display = modeSelect.value === 'hash' ? 'flex' : 'none';
+  });
+
+  function log(msg) {
+    consoleEl.textContent += "\\n" + msg;
+    consoleEl.scrollTop = consoleEl.scrollHeight;
   }
 
-  const useRules = rulesCheck.checked;
-  const useHash = hashCheck.checked;
-  const targetH = targetHashInput.value.trim().toLowerCase();
-
-  if (useHash && targetH.length !== 64) {
-    alert("Por favor ingresa un hash SHA-256 válido de 64 caracteres hexadecimales.");
-    resetState();
-    return;
+  function setDot(state) {
+    dot.className = 'status-dot ' + state;
   }
 
-  statusText.innerText = "● Generando diccionario...";
-  log("Inicializando motor combinatorio en chunks...");
-
-  let generatedCount = 0;
-  let results = [];
-  const chunkSize = 20000;
-
-  // Calcular total aproximado
-  let totalCombinations = 0;
-  for (let l = minL; l <= maxL; l++) {
-    totalCombinations += Math.pow(charset.length, l);
+  async function sha256(message) {
+    const msgBuffer = new TextEncoder().encode(message);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
   }
 
-  try {
-    for (let len = minL; len <= maxL; len++) {
+  startBtn.addEventListener('click', async () => {
+    const minLen = parseInt(minLenInput.value);
+    const maxLen = parseInt(maxLenInput.value);
+
+    let charset = "";
+    if (chkLower.checked) charset += CHAR_LOWER;
+    if (chkUpper.checked) charset += CHAR_UPPER;
+    if (chkNums.checked)  charset += CHAR_NUMS;
+    if (chkSyms.checked)  charset += CHAR_SYMS;
+
+    if (!charset) {
+      alert("Seleccione al menos un conjunto de caracteres.");
+      return;
+    }
+
+    if (minLen > maxLen) {
+      alert("La longitud mínima no puede ser mayor que la máxima.");
+      return;
+    }
+
+    const mode = modeSelect.value;
+    const target = targetHashInput.value.trim().toLowerCase();
+
+    if (mode === 'hash' && !target) {
+      alert("Ingrese el hash SHA-256 objetivo.");
+      return;
+    }
+
+    running = true;
+    stopFlag = false;
+    startBtn.disabled = true;
+    stopBtn.disabled = false;
+    setDot('active');
+    consoleEl.textContent = "[-] Iniciando motor de procesamiento...";
+
+    let generatedCount = 0;
+    let startTime = Date.now();
+    let results = [];
+    const maxBatchMemory = 50000;
+
+    const n = charset.length;
+
+    outerLoop:
+    for (let len = minLen; len <= maxLen; len++) {
       if (stopFlag) break;
       let indices = new Array(len).fill(0);
-      
-      while (true) {
-        if (stopFlag) break;
-        
-        let combo = indices.map(i => charset[i]).join('');
-        
-        let valid = true;
-        if (useRules) {
-          const hasUpper = /[A-Z]/.test(combo);
-          const hasLower = /[a-z]/.test(combo);
-          const hasNum = /[0-9]/.test(combo);
-          const hasSym = /[^A-Za-z0-9]/.test(combo);
-          if (!(hasUpper && hasLower && hasNum)) valid = false;
+
+      while (!stopFlag) {
+        let candidate = "";
+        for (let i = 0; i < len; i++) {
+          candidate += charset[indices[i]];
         }
 
-        if (valid) {
-          results.push(combo);
-          generatedCount++;
+        generatedCount++;
 
-          if (useHash) {
-            const h = await sha256(combo);
-            if (h === targetH) {
-              log(`¡MATCH ENCONTRADO! Clave: ${combo}`);
-              statusText.innerText = `✓ ¡Clave descubierta: ${combo}!`;
-              alert(`¡Contraseña encontrada!\n\n${combo}`);
-              stopFlag = true;
-              break;
-            }
+        if (mode === 'hash') {
+          const h = await sha256(candidate);
+          if (h === target) {
+            log(`[+] ¡MATCH ENCONTRADO! Clave: ${candidate}`);
+            alert(`¡Clave encontrada con éxito!\\nContraseña: ${candidate}`);
+            break outerLoop;
+          }
+        } else {
+          results.push(candidate);
+          if (results.length >= maxBatchMemory) {
+            log(`[i] Lote generado: ${generatedCount} combinaciones en memoria...`);
+            await new Promise(r => setTimeout(r, 10)); // ceder hilo
           }
         }
 
-        if (results.length >= chunkSize) {
-          const pct = Math.min(100, Math.round((generatedCount / totalCombinations) * 100));
-          progressBar.style.width = pct + '%';
-          log(`Generadas: ${generatedCount.toLocaleString()} combinaciones...`);
-          await new Promise(r => setTimeout(r, 4)); // Ceder hilo a UI
-          results = [];
+        // métricas en vivo cada 2000 ciclos
+        if (generatedCount % 2000 === 0) {
+          const elapsed = (Date.now() - startTime) / 1000;
+          const speed = Math.round(generatedCount / elapsed);
+          mGen.textContent = generatedCount.toLocaleString();
+          mSpeed.textContent = speed + " H/s";
+          const mins = String(Math.floor(elapsed / 60)).padStart(2, '0');
+          const secs = String(Math.floor(elapsed % 60)).padStart(2, '0');
+          mTime.textContent = `${mins}:${secs}`;
+          await new Promise(r => setTimeout(r, 0));
         }
 
-        // Incrementar índices
+        // Siguiente permutación
         let pos = len - 1;
         while (pos >= 0) {
-          if (indices[pos] < charset.length - 1) {
+          if (indices[pos] < n - 1) {
             indices[pos]++;
             break;
           } else {
@@ -514,81 +393,37 @@ startBtn.addEventListener('click', async () => {
       }
     }
 
-    if (!stopFlag) {
-      progressBar.style.width = '100%';
-      statusText.innerText = "✓ Generación completada con éxito.";
-      log(`Total procesadas: ${generatedCount.toLocaleString()} combinaciones.`);
+    const totalElapsed = (Date.now() - startTime) / 1000;
+    mGen.textContent = generatedCount.toLocaleString();
+    const finalSpeed = totalElapsed > 0 ? Math.round(generatedCount / totalElapsed) : 0;
+    mSpeed.textContent = finalSpeed + " H/s";
 
-      // Descarga automática del archivo TXT
-      // Generamos blob final con todo en streaming o lotes
-      let fullText = "";
-      // Re-generamos o guardamos en streaming para descarga segura
-      statusText.innerText = "Preparando archivo TXT para descarga...";
-      
-      let indicesFinal = new Array(minL).fill(0);
-      let outBuffer = [];
-      let totalOut = 0;
-      
-      for (let len = minL; len <= maxL; len++) {
-        let idxs = new Array(len).fill(0);
-        while(true) {
-          let c = idxs.map(i => charset[i]).join('');
-          let v = true;
-          if (useRules) {
-            if (!(/[A-Z]/.test(c) && /[a-z]/.test(c) && /[0-9]/.test(c))) v = false;
-          }
-          if (v) {
-            outBuffer.push(c);
-            totalOut++;
-            if (outBuffer.length >= 50000) {
-              fullText += outBuffer.join('\n') + '\n';
-              outBuffer = [];
-            }
-          }
-          let p = len - 1;
-          while (p >= 0) {
-            if (idxs[p] < charset.length - 1) { idxs[p]++; break; }
-            else { idxs[p] = 0; p--; }
-          }
-          if (p < 0) break;
-        }
-      }
-      if (outBuffer.length > 0) fullText += outBuffer.join('\n');
-
-      const blob = new Blob([fullText], { type: 'text/plain;charset=utf-8' });
+    if (mode === 'dict' && !stopFlag) {
+      log(`[+] Generación finalizada. Preparando descarga de ${results.length.toLocaleString()} claves...`);
+      const blob = new Blob([results.join('\\n')], { type: 'text/plain;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `brutegen_${perfilSelect.value}_${Date.now()}.txt`;
+      a.download = `brutegen_${minLen}_${maxLen}_${Date.now()}.txt`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-
-      statusText.innerText = "✓ Archivo TXT descargado en tu dispositivo.";
-      log(`Descarga completada: ${totalOut.toLocaleString()} líneas.`);
+      setDot('done');
+      log(`[✓] Archivo TXT descargado exitosamente en el celular.`);
+    } else if (stopFlag) {
+      setDot('idle');
+      log(`[-] Operación detenida por el usuario.`);
     }
 
-  } catch (err) {
-    log(`Error en ejecución: ${err.message}`);
-    statusText.innerText = "✗ Error crítico en el motor.";
-  } finally {
-    resetState();
-  }
-});
+    running = false;
+    startBtn.disabled = false;
+    stopBtn.disabled = true;
+  });
 
-stopBtn.addEventListener('click', () => {
-  stopFlag = true;
-  statusText.innerText = "■ Operación detenida por el usuario.";
-  log("Deteniendo motor combinatorio...");
-  resetState();
-});
-
-function resetState() {
-  running = false;
-  startBtn.disabled = false;
-  stopBtn.disabled = true;
-}
+  stopBtn.addEventListener('click', () => {
+    stopFlag = true;
+  });
 </script>
 </body>
 </html>
